@@ -1,15 +1,38 @@
 @section('styles')
-    <link rel="stylesheet" href="/plugins/slick/slick.css">
+{{--    <link rel="stylesheet" href="/plugins/slick/slick.css">--}}
     {{--    <link rel="stylesheet" href="/plugins/slick/slick-theme.css">--}}
     <style>
         .slick-disabled {
             opacity: 0.5;
             pointer-events: none;
         }
+        .mySwiper .swiper-wrapper {
+            align-items: stretch;
+        }
+
+        .mySwiper .swiper-slide {
+            width: 460px;
+            flex-shrink: 0;
+        }
+
+        .mySwiper.swiper-watch-progress .swiper-button-disabled,
+        .mySwiper .swiper-button-disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .promo_slider .swiper-wrapper {
+            box-sizing: border-box;
+        }
+
+        .promo_slider .swiper-slide {
+            width: 460px;
+            flex-shrink: 0;
+        }
     </style>
 @endsection
 
-<div class="slider_wrap">
+<div class="swiper mySwiper slider_wrap">
     <h1>{{ $title }}</h1>
     <div class="navigation">
         <button class="previous_slider">
@@ -30,9 +53,9 @@
     </div>
 
 
-    <div class="slider">
+    <div style="padding-left: 30px;" class="swiper-wrapper slider">
         @foreach($cards as $card)
-            <div class="card">
+            <div class="card swiper-slide">
                 <div class="image">
                     <img src="{{$card->getFirstMediaUrl('promo_pics')}}" alt="">
                     <p>{{$card['type']}}</p>
@@ -74,40 +97,58 @@
     </script>
 
     <script>
-        var $slickElement_slider = $('.slider');
 
-        var $status_slider = $('.pagingInfo_slider');
-        $slickElement_slider.on('init reInit afterChange', function (event, slick, currentSlide, nextSlide) {
-            //currentSlide is undefined on init -- set it to 0 in this case (currentSlide is 0 based)
-            var i = (currentSlide ? currentSlide : 0) + 1;
-            $status_slider.text(i + '/' + slick.slideCount);
-        });
+        const slidesCount = document.querySelectorAll('.mySwiper .swiper-slide').length;
 
-        $slickElement_slider.slick({
-            infinite: true,
-            slidesToShow: 4,
-            touchThreshold: 250,
-            responsive: [
-                {
-                    breakpoint: 768,
-                    settings: {
-                        slidesToShow: 5,
-                        infinite: true,
-                    }
+        document.querySelectorAll('.promo_slider .mySwiper').forEach(function (slider) {
+            const outer = slider.closest('.promo_slider');
+            const slides = slider.querySelectorAll('.swiper-slide');
+            const slidesCount = slides.length;
+
+            const paging = slider.querySelector('.pagingInfo_slider');
+            const navigation = slider.querySelector('.navigation');
+
+            const spaceBetween = 30;
+
+            const getVisibleSlides = () => {
+                const slideWidth = slides[0].offsetWidth;
+                const visibleWidth = outer.clientWidth;
+                return Math.floor(visibleWidth / (slideWidth + spaceBetween));
+            };
+
+            const visibleSlides = getVisibleSlides();
+
+            const enableSlider = slidesCount > visibleSlides;
+            const enableLoop = slidesCount > visibleSlides + 2;
+
+            if (navigation) {
+                navigation.style.display = enableSlider ? 'flex' : 'none';
+            }
+
+            new Swiper(slider, {
+                slidesPerView: "auto",
+                slidesPerGroup: 1,
+                spaceBetween: spaceBetween,
+
+                loop: enableLoop,
+                rewind: !enableLoop && enableSlider,
+                watchOverflow: true,
+                allowTouchMove: enableSlider,
+
+                navigation: {
+                    nextEl: slider.querySelector(".next_slider"),
+                    prevEl: slider.querySelector(".previous_slider"),
                 },
-                // {
-                //     breakpoint: 480,
-                //     settings: {
-                //         slidesToShow: 6,
-                //         infinite: true,
-                //     }
-                // }
-            ],
-            // centerMode: true,
-            slidesToScroll: 1,
-            arrows: true,
-            nextArrow: '.next_slider',
-            prevArrow: '.previous_slider'
+
+                on: {
+                    init: function () {
+                        paging.textContent = `${this.realIndex + 1}/${slidesCount}`;
+                    },
+                    slideChange: function () {
+                        paging.textContent = `${this.realIndex + 1}/${slidesCount}`;
+                    }
+                }
+            });
         });
 
     </script>

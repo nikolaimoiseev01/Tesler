@@ -183,8 +183,9 @@
         //}
 
         .card {
-            margin: 70px 15px;
+            margin: 70px 0;
             width: 460px;
+            max-width: 460px;
             //height: 426px;
             display: flex !important;
             flex-direction: column;
