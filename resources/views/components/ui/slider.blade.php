@@ -53,7 +53,7 @@
     </div>
 
 
-    <div style="padding-left: 30px;" class="swiper-wrapper slider">
+    <div style="padding-left: 30px; z-index: 0;" class="swiper-wrapper slider">
         @foreach($cards as $card)
             <div class="card swiper-slide">
                 <div class="image">

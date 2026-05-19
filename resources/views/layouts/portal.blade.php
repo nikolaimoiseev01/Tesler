@@ -121,7 +121,7 @@
     <div class="red_cart"><p>0</p></div>
 </div>
 
-<a style="display: none;"
+<a style="z-index: 99; display: none;"
    href="{{ENV('YCLIENTS_ONLINE_LINK')}}"
    target="_blank"
    id="go_to_sign">
