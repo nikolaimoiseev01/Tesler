@@ -21,7 +21,6 @@ use App\Notifications\TelegramNotification;
 use App\Services\GoodYcSale;
 use App\Services\YcApiRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -31,24 +30,7 @@ class PortalController extends Controller
     public function index()
     {
 
-        $admins = (new YcApiRequest)->make_request('company', 'staff');
-
-
-        $admins = Arr::where($admins, function ($value, $key) {
-            if ($value['position']) {
-                return $value['position']['title'] == 'Администратор';
-            }
-            return false;
-        });
-
-        $admins = Arr::where($admins, function ($value, $key) {
-            if ($value['position']) {
-                return $value['fired'] == 0;
-            }
-        });
         $admins = Staff::where('yc_position', 'Администратор')->where('flg_active', 1)->latest()->limit(4)->get();
-
-//        $admins = array_slice($admins, 0, 4);
 
         $promos = Promo::orderBy('position')->where('flg_active', true)->get();
 
@@ -139,9 +121,10 @@ class PortalController extends Controller
 
         $workers = (new YcApiRequest())->make_request('company', 'staff');
 
-        $workers = array_values(Arr::where($workers, function ($value, $key) {
-            return $value['fired'] == 0;
-        })); // Только неуволенных сотрудников
+        $workers = collect($workers)
+            ->filter(fn ($worker) => ($worker['fired'] ?? null) !== null && $worker['fired'] == 0)
+            ->values()
+            ->all();
 
         $yc_service = (new YcApiRequest())->make_request('company', "services/{$service['yc_id']}");
 //        dd($yc_service);
